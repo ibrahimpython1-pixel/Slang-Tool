@@ -1,0 +1,45 @@
+
+{
+  "trending": [
+    {
+      "term": "DELULU",
+      "hits": 95000,
+      "category": "Relationship Slang"
+    },
+    {
+      "term": "GYATT",
+      "hits": 88000,
+      "category": "Reaction Slang"
+    },
+    {
+      "term": "RIZZ",
+      "hits": 92000,
+      "category": "Dating Slang"
+    },
+    {
+      "term": "MID",
+      "hits": 75000,
+      "category": "Opinion Slang"
+    },
+    {
+      "term": "ATE",
+      "hits": 82000,
+      "category": "Compliment Slang"
+    },
+    {
+      "term": "PMO",
+      "hits": 90000,
+      "category": "Multi-meaning Slang"
+    },
+    {
+      "term": "BUSSIN",
+      "hits": 70000,
+      "category": "Food Slang"
+    },
+    {
+      "term": "SHEESH",
+      "hits": 78000,
+      "category": "Reaction Slang"
+    }
+  ]
+}

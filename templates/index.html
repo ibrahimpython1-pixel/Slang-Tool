@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slang & Text Meaning Dictionary - PMO Meaning Text</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="tool-container">
+        <!-- Header -->
+        <div class="tool-header">
+            <h2>🔍 PMO Slang Finder Tool</h2>
+            <p class="subtitle">Understand any slang, acronym, or internet term instantly</p>
+        </div>
+
+        <!-- Main Search Section -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="slangInput" placeholder="Enter slang or acronym (e.g., PMO, WYLL, TS)..." autocomplete="off">
+                <button id="searchBtn" onclick="searchSlang()">
+                    <i class="fas fa-search"></i> Search Meaning
+                </button>
+            </div>
+            <div class="quick-terms">
+                <span>Popular:</span>
+                <button class="quick-term" onclick="quickSearch('PMO')">PMO</button>
+                <button class="quick-term" onclick="quickSearch('WYLL')">WYLL</button>
+                <button class="quick-term" onclick="quickSearch('TS')">TS</button>
+                <button class="quick-term" onclick="quickSearch('SMH')">SMH</button>
+                <button class="quick-term" onclick="quickSearch('FR')">FR</button>
+                <button class="quick-term" onclick="quickSearch('RIZZ')">Rizz</button>
+                <button class="quick-term" onclick="quickSearch('DELULU')">Delulu</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsContainer" class="results-container" style="display: none;">
+        </div>
+
+        <!-- Platform & Context Tabs -->
+        <div class="platform-section">
+            <h3><i class="fas fa-mobile-alt"></i> Platform-Based Meanings</h3>
+            <div class="platform-tabs">
+                <button class="platform-tab active" onclick="filterByPlatform('all')">All Platforms</button>
+                <button class="platform-tab" onclick="filterByPlatform('TikTok')">
+                    <i class="fab fa-tiktok"></i> TikTok
+                </button>
+                <button class="platform-tab" onclick="filterByPlatform('Snapchat')">
+                    <i class="fab fa-snapchat"></i> Snapchat
+                </button>
+                <button class="platform-tab" onclick="filterByPlatform('Instagram')">
+                    <i class="fab fa-instagram"></i> Instagram
+                </button>
+                <button class="platform-tab" onclick="filterByPlatform('Discord')">
+                    <i class="fab fa-discord"></i> Discord
+                </button>
+                <button class="platform-tab" onclick="filterByPlatform('Gaming')">
+                    <i class="fas fa-gamepad"></i> Gaming
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Global variables
+    var currentSlangData = null;
+    var currentFilter = 'all';
+
+    console.log('✅ PMO Slang Finder Ready!');
+
+    function searchSlang() {
+        var query = document.getElementById('slangInput').value.trim();
+        if (!query) {
+            alert('Please enter a slang term!');
+            return;
+        }
+        
+        var searchBtn = document.getElementById('searchBtn');
+        searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+        searchBtn.disabled = true;
+        
+        fetch('/api/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: query })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+                document.getElementById('resultsContainer').style.display = 'none';
+            } else {
+                currentSlangData = data;
+                displayResults(data);
+            }
+            searchBtn.innerHTML = '<i class="fas fa-search"></i> Search Meaning';
+            searchBtn.disabled = false;
+        })
+        .catch(error => {
+            alert('Error! Is Flask running? Run: python app.py');
+            searchBtn.innerHTML = '<i class="fas fa-search"></i> Search Meaning';
+            searchBtn.disabled = false;
+        });
+    }
+
+    function displayResults(data) {
+        var container = document.getElementById('resultsContainer');
+        container.style.display = 'block';
+        var html = '';
+        
+        if (data.matches) {
+            html = '<div class="result-header"><h3><i class="fas fa-list"></i> Multiple matches for: <span class="highlight">' + data.term + '</span></h3></div>';
+            for (var term in data.matches) {
+                html += createSlangCard(term, data.matches[term]);
+            }
+        } else {
+            // Get all unique tones for this slang
+            var tones = [];
+            data.meanings.forEach(function(m) {
+                if (tones.indexOf(m.tone) === -1) {
+                    tones.push(m.tone);
+                }
+            });
+            
+            html = '<div class="result-header">' +
+                '<h3><i class="fas fa-check-circle"></i> Results for: <span class="highlight">' + data.term + '</span></h3>' +
+                '<div class="header-right">' +
+                    '<span class="meaning-count">' + data.meanings.length + ' meaning(s)</span>' +
+                    '<span class="tone-label">Tone:</span>' +
+                    '<span class="tone-display-header">' + tones.map(function(t) { 
+                        return t.charAt(0).toUpperCase() + t.slice(1); 
+                    }).join(', ') + '</span>' +
+                '</div>' +
+            '</div>';
+            
+            html += createSlangCard(data.term, data);
+        }
+        
+        container.innerHTML = html;
+        container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function createSlangCard(term, data) {
+        var html = '';
+        var toneColors = {
+            'friendly': '#10B981',
+            'funny': '#F59E0B',
+            'aggressive': '#EF4444',
+            'offensive': '#DC2626',
+            'professional': '#3B82F6',
+            'romantic': '#EC4899',
+            'neutral': '#6B7280'
+        };
+        
+        var toneEmojis = {
+            'friendly': '🤝',
+            'funny': '😂',
+            'aggressive': '😤',
+            'offensive': '⚠️',
+            'professional': '💼',
+            'romantic': '💕',
+            'neutral': '😐'
+        };
+        
+        data.meanings.forEach(function(meaning, index) {
+            if (currentFilter !== 'all' && !meaning.platforms.includes(currentFilter)) return;
+            
+            var toneColor = toneColors[meaning.tone] || '#6B7280';
+            var toneEmoji = toneEmojis[meaning.tone] || '😐';
+            
+            html += '<div class="meaning-card">' +
+                '<div class="meaning-header">' +
+                    '<div class="meaning-title">' +
+                        '<span class="meaning-number">#' + (index + 1) + '</span>' +
+                        '<h3>' + meaning.meaning + '</h3>' +
+                    '</div>' +
+                    '<span class="tone-badge" style="background:' + toneColor + '20; color:' + toneColor + '; border:1px solid ' + toneColor + '40;">' +
+                        toneEmoji + ' Tone: ' + meaning.tone.charAt(0).toUpperCase() + meaning.tone.slice(1) +
+                    '</span>' +
+                '</div>' +
+                '<div class="meaning-body">' +
+                    '<div class="context-box">' +
+                        '<i class="fas fa-info-circle"></i>' +
+                        '<p><strong>Context:</strong> ' + meaning.context + '</p>' +
+                    '</div>' +
+                    '<div class="example-box">' +
+                        '<i class="fas fa-quote-left"></i>' +
+                        '<p><strong>Example:</strong> "' + meaning.example + '"</p>' +
+                    '</div>' +
+                    '<div class="platform-tags">' +
+                        '<i class="fas fa-hashtag"></i> ' +
+                        meaning.platforms.map(function(p) { 
+                            return '<span class="platform-tag">' + p + '</span>'; 
+                        }).join('') +
+                    '</div>' +
+                '</div>' +
+                '<div class="gender-context">' +
+                    '<div class="from-girl">' +
+                        '<i class="fas fa-female"></i> <strong>From a Girl:</strong>' +
+                        '<p>' + meaning.from_girl + '</p>' +
+                    '</div>' +
+                    '<div class="from-guy">' +
+                        '<i class="fas fa-male"></i> <strong>From a Guy:</strong>' +
+                        '<p>' + meaning.from_guy + '</p>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        });
+        
+        return html;
+    }
+
+    function quickSearch(term) {
+        document.getElementById('slangInput').value = term;
+        searchSlang();
+    }
+
+    function filterByPlatform(platform) {
+        currentFilter = platform;
+        var tabs = document.querySelectorAll('.platform-tab');
+        tabs.forEach(function(tab) {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        if (currentSlangData) {
+            displayResults(currentSlangData);
+        }
+    }
+    </script>
+</body>
+</html>
